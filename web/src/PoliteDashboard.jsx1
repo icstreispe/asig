@@ -1,0 +1,154 @@
+import React, { useState } from 'react';
+
+const DATE_POLITE = [
+  { id: 'POL-2026-001', asigurat: 'Popescu Ion', tip: 'RCA', expirare: '2027-03-15', prima: '1.250 RON', status: 'Activă' },
+  { id: 'POL-2026-002', asigurat: 'SC Auto SRL', tip: 'CASCO', expirare: '2026-12-01', prima: '4.800 RON', status: 'În așteptare' },
+  { id: 'POL-2025-894', asigurat: 'Ionescu Maria', tip: 'Locuință PAD', expirare: '2026-10-10', prima: '130 RON', status: 'Expirată' },
+  { id: 'POL-2026-045', asigurat: 'Dumitru Andrei', tip: 'Călătorie', expirare: '2027-01-20', prima: '210 RON', status: 'Activă' },
+  { id: 'POL-2026-112', asigurat: 'Georgescu Elena', tip: 'RCA', expirare: '2027-05-11', prima: '980 RON', status: 'Activă' },
+];
+
+export default function PoliteDashboard() {
+  const [meniuActiv, setMeniuActiv] = useState('Polițe');
+  const [cautare, setCautare] = useState('');
+  const [filtruStatus, setFiltruStatus] = useState('Toate');
+
+  const politeFiltrate = DATE_POLITE.filter((polita) => {
+    const potrivireText =
+      polita.id.toLowerCase().includes(cautare.toLowerCase()) ||
+      polita.asigurat.toLowerCase().includes(cautare.toLowerCase());
+    const potrivireStatus = filtruStatus === 'Toate' || polita.status === filtruStatus;
+    return potrivireText && potrivireStatus;
+  });
+
+  const getBadgeStyle = (status) => {
+    switch (status) {
+      case 'Activă':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      case 'Expirată':
+        return 'bg-rose-100 text-rose-800 border-rose-200';
+      default:
+        return 'bg-amber-100 text-amber-800 border-amber-200';
+    }
+  };
+
+  return (
+    <div className="flex h-screen bg-slate-50 font-sans text-slate-800">
+      {/* MENIU STÂNGA */}
+      <aside className="w-64 bg-slate-900 text-white flex flex-col">
+        <div className="p-6 border-b border-slate-800">
+          <h1 className="text-xl font-bold tracking-wide text-blue-400">AsigManager</h1>
+          <p className="text-xs text-slate-400 mt-1">Gestiune Polițe & Clienți</p>
+        </div>
+
+        <nav className="flex-1 p-4 space-y-1">
+          {['Dashboard', 'Polițe', 'Clienți', 'Daune', 'Rapoarte'].map((item) => (
+            <button
+              key={item}
+              onClick={() => setMeniuActiv(item)}
+              className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                meniuActiv === item
+                  ? 'bg-blue-600 text-white'
+                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </nav>
+
+        <div className="p-4 border-t border-slate-800 text-xs text-slate-400">
+          Agent conectat: Alex M.
+        </div>
+      </aside>
+
+      {/* CONȚINUT DREAPTA */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        {/* Header */}
+        <header className="bg-white border-b border-slate-200 px-8 py-5 flex justify-between items-center">
+          <h2 className="text-2xl font-semibold text-slate-800">{meniuActiv}</h2>
+          <button className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition">
+            + Poliță nouă
+          </button>
+        </header>
+
+        {/* Zona principală cu Filtru + Tabel */}
+        <div className="flex-1 overflow-auto p-8">
+          {/* BARA DE FILTRARE */}
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-wrap gap-4 items-center justify-between">
+            <div className="flex flex-wrap gap-4 flex-1">
+              <input
+                type="text"
+                placeholder="Caută după nr. poliță sau asigurat..."
+                value={cautare}
+                onChange={(e) => setCautare(e.target.value)}
+                className="w-full sm:w-80 px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+
+              <select
+                value={filtruStatus}
+                onChange={(e) => setFiltruStatus(e.target.value)}
+                className="px-4 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="Toate">Toate statusurile</option>
+                <option value="Activă">Activă</option>
+                <option value="În așteptare">În așteptare</option>
+                <option value="Expirată">Expirată</option>
+              </select>
+            </div>
+
+            <div className="text-sm text-slate-500">
+              Afișate: <span className="font-semibold text-slate-800">{politeFiltrate.length}</span> polițe
+            </div>
+          </div>
+
+          {/* TABEL POLIȚE */}
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                  <th className="py-3.5 px-6">Nr. Poliță</th>
+                  <th className="py-3.5 px-6">Asigurat</th>
+                  <th className="py-3.5 px-6">Tip</th>
+                  <th className="py-3.5 px-6">Dată Expirare</th>
+                  <th className="py-3.5 px-6">Primă</th>
+                  <th className="py-3.5 px-6">Status</th>
+                  <th className="py-3.5 px-6 text-right">Acțiuni</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-sm">
+                {politeFiltrate.length > 0 ? (
+                  politeFiltrate.map((polita) => (
+                    <tr key={polita.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="py-4 px-6 font-medium text-blue-600">{polita.id}</td>
+                      <td className="py-4 px-6 font-medium text-slate-800">{polita.asigurat}</td>
+                      <td className="py-4 px-6 text-slate-600">{polita.tip}</td>
+                      <td className="py-4 px-6 text-slate-600">{polita.expirare}</td>
+                      <td className="py-4 px-6 font-medium text-slate-800">{polita.prima}</td>
+                      <td className="py-4 px-6">
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${getBadgeStyle(polita.status)}`}>
+                          {polita.status}
+                        </span>
+                      </td>
+                      <td className="py-4 px-6 text-right">
+                        <button className="text-slate-500 hover:text-blue-600 font-medium text-xs px-2 py-1">
+                          Vezi detalii
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="7" className="py-8 text-center text-slate-500">
+                      Nu s-au găsit polițe conform filtrelor selectate.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
